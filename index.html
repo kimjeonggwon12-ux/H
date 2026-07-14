@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>헬린이 가이드</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* 앱처럼 보이도록 스크롤바 숨김 및 클릭 하이라이트 제거 */
+        ::-webkit-scrollbar { display: none; }
+        * { 
+            -ms-overflow-style: none; 
+            scrollbar-width: none; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+        /* 화면 전환 애니메이션 */
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex justify-center font-sans">
+    
+    <!-- 앱 컨테이너 -->
+    <div id="app" class="w-full max-w-md bg-white shadow-xl relative flex flex-col h-screen overflow-hidden">
+        <!-- JS로 UI가 렌더링되는 영역 -->
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 데이터 정의 (Data)
+        // ==========================================
+        const equipmentData = {
+            chest: {
+                id: 'chest',
+                title: '가슴 (Chest)',
+                color: 'bg-blue-100 text-blue-700',
+                icon: '💪',
+                machines: [
+                    {
+                        id: 'c1',
+                        name: '체스트 프레스 (Chest Press)',
+                        target: '대흉근 (가슴 전체)',
+                        difficulty: '하',
+                        description: '가장 기본이 되는 가슴 운동 기구입니다. 팔굽혀펴기를 앉아서 기계로 한다고 생각하시면 쉽습니다. 부상 위험이 적어 초보자에게 강력 추천합니다.',
+                        breathing: '손잡이를 앞으로 <b>밀어낼 때 숨을 내쉬고(후~)</b>, 천천히 원래 자세로 <b>돌아올 때 숨을 들이마십니다(쓰읍~)</b>.',
+                        steps: [
+                            '의자 높이 조절: 손잡이가 가슴 중앙(명치 살짝 위)에 오도록 의자 높이를 조절합니다.',
+                            '자세 세팅: 엉덩이와 등 상부를 등받이에 밀착하고, 허리는 살짝 띄워 자연스러운 아치형을 만듭니다.',
+                            '그립 잡기: 손목이 꺾이지 않게 주의하며 손잡이를 잡습니다.',
+                            '밀기 (수축): 내쉬는 숨에 가슴 근육이 모이는 느낌으로 손잡이를 앞으로 밉니다. 이때 팔꿈치를 100% 다 펴지 않고 95% 정도만 펴서 관절을 보호합니다.',
+                            '돌아오기 (이완): 들이마시는 숨에 무게의 저항을 버티며 천천히 원래 자세로 돌아옵니다.'
+                        ],
+                        tips: '처음에는 빈 봉(무게 없이)으로 15회 3세트 할 수 있는 자세를 연습하세요.',
+                        mistakes: [
+                            '어깨가 으쓱하고 올라가는 것 (승모근 개입)',
+                            '손목이 뒤로 심하게 꺾이는 것',
+                            '팔꿈치가 어깨선보다 위로 올라가는 것'
+                        ]
+                    },
+                    {
+                        id: 'c2',
+                        name: '펙 덱 플라이 (Pec Deck Fly)',
+                        target: '대흉근 (가슴 안쪽)',
+                        difficulty: '하',
+                        description: '가슴 근육을 모아주는 운동입니다. 가슴의 윤곽을 잡는 데 효과적입니다.',
+                        breathing: '양팔을 가슴 앞으로 <b>모을 때 숨을 내쉬고</b>, 천천히 <b>팔을 벌리며 돌아올 때 숨을 들이마십니다</b>.',
+                        steps: [
+                            '의자 조절: 팔을 벌려 손잡이를 잡았을 때 팔꿈치와 어깨가 수평이 되도록 조절합니다.',
+                            '자세 세팅: 가슴을 활짝 펴고 벤치에 밀착합니다.',
+                            '모으기: 내쉬는 숨에 양팔을 가슴 앞으로 크게 원을 그리듯 안아줍니다.',
+                            '돌아오기: 들이마시는 숨에 가슴이 늘어나는 느낌을 받으며 천천히 돌아옵니다.'
+                        ],
+                        tips: '커다란 나무통을 끌어안는다는 느낌으로 진행하세요.',
+                        mistakes: [
+                            '팔을 완전히 다 펴고 진행하는 것 (팔꿈치 관절 무리)',
+                            '반동을 사용하여 팔을 튕기는 것'
+                        ]
+                    }
+                ]
+            },
+            back: {
+                id: 'back',
+                title: '등 (Back)',
+                color: 'bg-emerald-100 text-emerald-700',
+                icon: '🦅',
+                machines: [
+                    {
+                        id: 'b1',
+                        name: '랫 풀 다운 (Lat Pulldown)',
+                        target: '광배근 (등 넓이)',
+                        difficulty: '중',
+                        description: '초보자가 턱걸이를 대신해 등 근육을 키울 수 있는 가장 훌륭한 기구입니다.',
+                        breathing: '바를 쇄골 쪽으로 <b>당길 때 숨을 내쉬고</b>, 팔을 위로 뻗으며 <b>버틸 때 숨을 들이마십니다</b>.',
+                        steps: [
+                            '하체 고정: 허벅지 패드를 체형에 맞게 조절하여 몸이 들썩이지 않게 꽉 고정합니다.',
+                            '그립 잡기: 어깨너비보다 1.5배 넓게 바를 잡습니다.',
+                            '준비 자세: 가슴을 하늘 위로 살짝 들어 올리고 허리를 폅니다.',
+                            '당기기: 쇄골 아랫부분을 향해 바를 당깁니다. (팔꿈치를 옆구리로 찍어 내린다는 느낌)',
+                            '돌아오기: 등 근육이 늘어나는 것을 느끼며 천천히 팔을 폅니다.'
+                        ],
+                        tips: '팔 힘으로 당기는 것이 아니라, 팔꿈치로 누군가를 찍어 내린다는 상상을 해보세요.',
+                        mistakes: [
+                            '바를 목 뒤로 당기는 것 (어깨 관절 부상 위험)',
+                            '몸을 너무 뒤로 눕히며 반동을 쓰는 것',
+                            '어깨가 바를 따라 위로 솟구치는 것'
+                        ]
+                    },
+                    {
+                        id: 'b2',
+                        name: '시티드 로우 (Seated Row)',
+                        target: '광배근, 승모근 중하부 (등 두께)',
+                        difficulty: '중',
+                        description: '앞에서 뒤로 노를 젓는 듯한 동작으로 등의 두께감을 만들어주는 기구입니다.',
+                        breathing: '손잡이를 배꼽 쪽으로 <b>당길 때 숨을 내쉬고</b>, 팔을 앞으로 <b>뻗을 때 숨을 들이마십니다</b>.',
+                        steps: [
+                            '발판 세팅: 발판에 발을 올리고 무릎은 살짝 구부립니다.',
+                            '그립 잡기: 허리를 곧게 펴고 V자 바(또는 일자 바)를 잡습니다.',
+                            '당기기: 날개뼈(견갑골)를 먼저 모아준다는 느낌으로 손잡이를 배꼽 쪽으로 당깁니다.',
+                            '돌아오기: 등 근육의 긴장을 유지한 채 천천히 팔을 앞으로 뻗습니다.'
+                        ],
+                        tips: '가슴을 패드(또는 앞쪽)로 활짝 열어주면서 당겨야 등에 자극이 잘 옵니다.',
+                        mistakes: [
+                            '허리가 구부정하게 말리는 것 (허리 디스크 위험)',
+                            '상체를 뒤로 너무 많이 젖히는 것'
+                        ]
+                    }
+                ]
+            },
+            legs: {
+                id: 'legs',
+                title: '하체 (Legs)',
+                color: 'bg-orange-100 text-orange-700',
+                icon: '🦵',
+                machines: [
+                    {
+                        id: 'l1',
+                        name: '레그 프레스 (Leg Press)',
+                        target: '대퇴사두근, 둔근 (허벅지, 엉덩이)',
+                        difficulty: '중',
+                        description: '스쿼트가 아직 어려운 초보자도 안전하게 무거운 무게로 하체를 단련할 수 있는 기구입니다.',
+                        breathing: '발판을 밀어내며 다리를 <b>펼 때 숨을 내쉬고</b>, 무릎을 굽히며 <b>내려올 때 숨을 들이마십니다</b>.',
+                        steps: [
+                            '자세 세팅: 등받이에 엉덩이와 등을 빈틈없이 밀착합니다.',
+                            '발 위치: 발판에 어깨너비로 발을 올립니다. 발끝은 약간 바깥쪽(10~15도)을 향하게 합니다.',
+                            '내리기: 무릎이 가슴 쪽으로 오도록 천천히 굽힙니다. (무릎이 발끝 방향을 따라가도록)',
+                            '밀기: 발바닥 전체(특히 뒤꿈치)로 밀어낸다는 느낌으로 다리를 폅니다.'
+                        ],
+                        tips: '발의 위치를 높게 두면 엉덩이와 허벅지 뒤쪽, 낮게 두면 허벅지 앞쪽에 자극이 더 갑니다.',
+                        mistakes: [
+                            '밀어낼 때 무릎을 100% 쫙 펴서 관절을 튕기는 것 (매우 위험!)',
+                            '내려올 때 엉덩이가 패드에서 들리는 것',
+                            '무릎이 안쪽으로 모이는 것'
+                        ]
+                    }
+                ]
+            },
+            shoulders: {
+                id: 'shoulders',
+                title: '어깨 (Shoulders)',
+                color: 'bg-purple-100 text-purple-700',
+                icon: '🥥',
+                machines: [
+                    {
+                        id: 's1',
+                        name: '숄더 프레스 (Shoulder Press)',
+                        target: '삼각근 (어깨 전면, 측면)',
+                        difficulty: '중',
+                        description: '넓고 탄탄한 어깨를 만들기 위한 가장 기본적인 프레스 운동 기구입니다.',
+                        breathing: '손잡이를 위로 <b>밀어 올릴 때 숨을 내쉬고</b>, 천천히 <b>내릴 때 숨을 들이마십니다</b>.',
+                        steps: [
+                            '의자 조절: 손잡이가 어깨선과 귀 사이에 오도록 의자를 맞춥니다.',
+                            '자세 세팅: 엉덩이와 등을 밀착하고 허리는 살짝 띄웁니다.',
+                            '밀기: 팔꿈치가 손목 바로 아래에 위치하도록 유지하며 위로 쭉 밉니다.',
+                            '내리기: 천천히 저항을 버티며 귀 위치 정도까지 내립니다.'
+                        ],
+                        tips: '가벼운 무게로 정확한 궤적을 만드는 연습을 먼저 하세요.',
+                        mistakes: [
+                            '어깨(승모근)가 같이 들썩이는 것',
+                            '팔꿈치가 뒤로 빠지면서 밀어올리는 것'
+                        ]
+                    }
+                ]
+            }
+        };
+
+        const routineData = [
+            {
+                id: 'r1',
+                title: '입문자 전신 맛보기 루틴',
+                level: '초급',
+                time: '40분',
+                description: '헬스장에 처음 오셨나요? 각 부위별 가장 기본이 되는 기구들로 전신을 가볍게 깨워주는 루틴입니다.',
+                exercises: [
+                    { categoryId: 'chest', machineId: 'c1', sets: '15회 x 3세트' },
+                    { categoryId: 'back', machineId: 'b1', sets: '15회 x 3세트' },
+                    { categoryId: 'legs', machineId: 'l1', sets: '15회 x 3세트' },
+                ]
+            },
+            {
+                id: 'r2',
+                title: '상체 탄탄 루틴',
+                level: '초급~중급',
+                time: '50분',
+                description: '가슴, 등, 어깨를 골고루 자극하여 상체의 틀을 잡아주는 루틴입니다.',
+                exercises: [
+                    { categoryId: 'chest', machineId: 'c1', sets: '12회 x 4세트' },
+                    { categoryId: 'chest', machineId: 'c2', sets: '15회 x 3세트' },
+                    { categoryId: 'back', machineId: 'b1', sets: '12회 x 4세트' },
+                    { categoryId: 'back', machineId: 'b2', sets: '15회 x 3세트' },
+                    { categoryId: 'shoulders', machineId: 's1', sets: '15회 x 3세트' },
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. 상태 관리 (State Management)
+        // ==========================================
+        let state = {
+            view: 'home', // 'home', 'category', 'detail', 'routine', 'routineDetail'
+            activeCategory: null,
+            activeMachine: null,
+            activeRoutine: null
+        };
+
+        function setState(newState) {
+            state = { ...state, ...newState };
+            renderApp();
+        }
+
+        function getMachineById(id) {
+            for (const cat in equipmentData) {
+                const machine = equipmentData[cat].machines.find(m => m.id === id);
+                if (machine) return machine;
+            }
+            return null;
+        }
+
+        // ==========================================
+        // 3. 네비게이션 함수 (Navigation)
+        // ==========================================
+        window.goHome = () => setState({ view: 'home', activeCategory: null, activeMachine: null, activeRoutine: null });
+        window.goToCategory = (categoryId) => setState({ view: 'category', activeCategory: categoryId, activeMachine: null, activeRoutine: null });
+        window.goToDetail = (machineId, fromRoutine = false) => setState({ view: 'detail', activeMachine: machineId, activeRoutine: fromRoutine ? state.activeRoutine : null });
+        window.goToRoutine = () => setState({ view: 'routine', activeCategory: null, activeMachine: null, activeRoutine: null });
+        window.goToRoutineDetail = (routineId) => setState({ view: 'routineDetail', activeRoutine: routineId, activeMachine: null });
+        window.handleBack = () => {
+            if (state.view === 'detail') {
+                if (state.activeRoutine) setState({ view: 'routineDetail', activeMachine: null });
+                else setState({ view: 'category', activeMachine: null });
+            } else if (state.view === 'category') {
+                window.goHome();
+            } else if (state.view === 'routineDetail') {
+                window.goToRoutine();
+            }
+        };
+
+        // ==========================================
+        // 4. 화면 렌더링 함수 (Views)
+        // ==========================================
+        
+        function renderHeader() {
+            let title = '초보자 헬스 가이드';
+            if (state.view === 'category' && equipmentData[state.activeCategory]) title = equipmentData[state.activeCategory].title;
+            if (state.view === 'detail') title = '기구 사용법';
+            if (state.view === 'routine') title = '추천 운동 루틴';
+            if (state.view === 'routineDetail') title = '루틴 상세';
+
+            let backBtn = '';
+            if (state.view !== 'home' && state.view !== 'routine') {
+                backBtn = `
+                <button onclick="window.handleBack()" class="mr-3 text-gray-600 hover:text-black p-1 rounded-full hover:bg-gray-100 transition">
+                    <i data-lucide="chevron-left"></i>
+                </button>`;
+            }
+
+            let searchBtn = '';
+            if (state.view === 'home' || state.view === 'routine') {
+                searchBtn = `
+                <button class="text-gray-500 hover:text-blue-600 transition">
+                    <i data-lucide="search"></i>
+                </button>`;
+            }
+
+            return `
+            <header class="bg-white border-b border-gray-100 px-4 py-4 flex items-center justify-between z-10 shrink-0">
+                <div class="flex items-center">
+                    ${backBtn}
+                    <h1 class="text-xl font-bold text-gray-800">${title}</h1>
+                </div>
+                ${searchBtn}
+            </header>`;
+        }
+
+        function renderHome() {
+            const categoriesHtml = Object.values(equipmentData).map(cat => `
+                <button onclick="window.goToCategory('${cat.id}')" class="bg-white border border-gray-100 rounded-2xl p-5 text-left shadow-sm hover:shadow-md hover:border-blue-100 transition-all flex flex-col items-start gap-3 active:scale-[0.98]">
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center text-2xl ${cat.color}">${cat.icon}</div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg">${cat.title}</h3>
+                        <p class="text-xs text-gray-500 mt-1">기구 ${cat.machines.length}개</p>
+                    </div>
+                </button>
+            `).join('');
+
+            return `
+            <div class="p-5 fade-in">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">반가워요 헬린이님! 👋</h2>
+                    <p class="text-gray-500 text-sm">오늘 운동할 부위를 선택해주세요. 기구 사용법을 기초부터 알려드릴게요.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    ${categoriesHtml}
+                    <!-- 업데이트 예정 컴포넌트 -->
+                    <div class="bg-gray-50 border border-gray-100 border-dashed rounded-2xl p-5 text-left flex flex-col items-start gap-3 opacity-60">
+                        <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-2xl">💪</div>
+                        <div>
+                            <h3 class="font-bold text-gray-800 text-lg">팔 (Arms)</h3>
+                            <p class="text-xs text-gray-500 mt-1">업데이트 예정</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-100 border-dashed rounded-2xl p-5 text-left flex flex-col items-start gap-3 opacity-60">
+                        <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-2xl">🏃</div>
+                        <div>
+                            <h3 class="font-bold text-gray-800 text-lg">유산소</h3>
+                            <p class="text-xs text-gray-500 mt-1">업데이트 예정</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 헬린이 팁 박스 -->
+                <div class="mt-8 bg-blue-50 rounded-xl p-4 flex gap-3 items-start border border-blue-100">
+                    <i data-lucide="info" class="text-blue-500 shrink-0 mt-0.5"></i>
+                    <div>
+                        <h4 class="font-bold text-blue-900 text-sm mb-1">헬린이 팁</h4>
+                        <p class="text-xs text-blue-800 leading-relaxed">처음에는 무거운 무게보다 <b>정확한 자세</b>가 훨씬 중요합니다. 자극이 오지 않더라도 자세를 1순위로 신경써주세요!</p>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderCategory() {
+            const cat = equipmentData[state.activeCategory];
+            if (!cat) return '';
+
+            const machinesHtml = cat.machines.map(m => `
+                <button onclick="window.goToDetail('${m.id}')" class="w-full bg-white border border-gray-200 rounded-xl p-4 flex flex-col text-left hover:border-blue-300 hover:shadow-md transition active:bg-gray-50">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-lg font-bold text-gray-900">${m.name}</h3>
+                        <span class="bg-gray-100 text-gray-600 text-[10px] px-2 py-1 rounded font-bold">난이도: ${m.difficulty}</span>
+                    </div>
+                    <p class="text-sm text-blue-600 font-medium mb-3">자극 부위: ${m.target}</p>
+                    <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">${m.description}</p>
+                </button>
+            `).join('');
+
+            return `
+            <div class="p-5 fade-in">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl ${cat.color}">${cat.icon}</div>
+                    <div>
+                        <p class="text-xs font-semibold text-gray-500 mb-0.5">CATEGORY</p>
+                        <h2 class="text-xl font-bold text-gray-800">${cat.title} 운동 기구</h2>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    ${machinesHtml}
+                </div>
+            </div>`;
+        }
+
+        function renderDetail() {
+            const machine = getMachineById(state.activeMachine);
+            if (!machine) return '';
+
+            const stepsHtml = machine.steps.map((step, index) => {
+                const parts = step.split(':');
+                const title = parts[0];
+                const content = parts.slice(1).join(':').trim();
+                return `
+                <div class="flex gap-4 relative z-10">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 font-bold flex items-center justify-center shrink-0 border-4 border-white shadow-sm text-sm">
+                        ${index + 1}
+                    </div>
+                    <div class="pt-1.5 pb-2">
+                        <h4 class="font-bold text-gray-800 text-sm mb-1">${title}</h4>
+                        ${content ? `<p class="text-gray-600 text-xs leading-relaxed">${content}</p>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+
+            const mistakesHtml = machine.mistakes.map(mistake => `
+                <li class="flex gap-2 text-sm text-red-900 items-start">
+                    <span class="text-red-400 mt-0.5 font-bold">×</span>
+                    <span class="leading-relaxed text-xs">${mistake}</span>
+                </li>
+            `).join('');
+
+            return `
+            <div class="bg-white min-h-full pb-10 fade-in">
+                <!-- 이미지/동영상 영역 -->
+                <div class="w-full h-56 bg-slate-800 relative flex items-center justify-center overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent opacity-80"></div>
+                    <div class="relative z-10 flex flex-col items-center text-white/50">
+                        <i data-lucide="play-circle" class="w-12 h-12 mb-2 text-white/80"></i>
+                        <p class="text-sm font-medium">동영상 가이드 준비중</p>
+                    </div>
+                    <div class="absolute bottom-4 left-5 z-10">
+                        <span class="inline-block px-2 py-1 bg-blue-500 text-white text-[10px] font-bold rounded mb-2">자극: ${machine.target}</span>
+                        <h2 class="text-2xl font-bold text-white">${machine.name}</h2>
+                    </div>
+                </div>
+
+                <div class="p-5 space-y-8">
+                    <section>
+                        <p class="text-gray-700 leading-relaxed text-sm bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            ${machine.description}
+                        </p>
+                    </section>
+                    
+                    <!-- 올바른 호흡법 섹션 -->
+                    <section class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+                        <h3 class="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
+                            <i data-lucide="wind" class="w-4 h-4 text-blue-500"></i> 올바른 호흡법
+                        </h3>
+                        <p class="text-xs text-blue-800 leading-relaxed">
+                            ${machine.breathing}
+                        </p>
+                    </section>
+
+                    <section>
+                        <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                            <i data-lucide="check-circle" class="text-emerald-500 w-5 h-5"></i> 기구 세팅 및 운동 순서
+                        </h3>
+                        <div class="space-y-4 relative">
+                            <div class="absolute top-4 bottom-4 left-[15px] w-0.5 bg-gray-100"></div>
+                            ${stepsHtml}
+                        </div>
+                    </section>
+
+                    <section class="bg-red-50 rounded-xl p-5 border border-red-100">
+                        <h3 class="text-base font-bold text-red-700 mb-3 flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i> 초보자가 흔히 하는 실수
+                        </h3>
+                        <ul class="space-y-2">
+                            ${mistakesHtml}
+                        </ul>
+                    </section>
+
+                    <section class="bg-yellow-50 rounded-xl p-5 border border-yellow-200 shadow-sm">
+                        <h3 class="text-sm font-bold text-yellow-800 mb-2">💡 헬린이 꿀팁</h3>
+                        <p class="text-xs text-yellow-900 leading-relaxed">${machine.tips}</p>
+                    </section>
+
+                    <button class="w-full bg-gray-900 text-white font-bold py-4 rounded-xl hover:bg-gray-800 transition active:scale-[0.99] shadow-lg shadow-gray-200">
+                        오늘 이 운동 완료하기
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function renderRoutine() {
+            const routinesHtml = routineData.map(r => `
+                <button onclick="window.goToRoutineDetail('${r.id}')" class="w-full bg-white border border-gray-200 rounded-2xl p-5 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition-all active:scale-[0.98] relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
+                    <div class="flex gap-2 mb-3 relative z-10">
+                        <span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                            <i data-lucide="zap" class="w-3 h-3"></i> ${r.level}
+                        </span>
+                        <span class="bg-gray-100 text-gray-600 text-[10px] px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                            <i data-lucide="clock" class="w-3 h-3"></i> ${r.time}
+                        </span>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-lg mb-2 relative z-10">${r.title}</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed mb-4 relative z-10">${r.description}</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-100 relative z-10">
+                        <span class="text-xs font-semibold text-gray-500">총 ${r.exercises.length}개 기구</span>
+                        <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </button>
+            `).join('');
+
+            return `
+            <div class="p-5 fade-in">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">어떤 운동부터<br/>시작해야 할지 막막하다면?</h2>
+                    <p class="text-gray-500 text-sm">헬린이를 위해 전문가가 구성한 목적별 루틴을 따라해보세요.</p>
+                </div>
+                <div class="space-y-4">
+                    ${routinesHtml}
+                </div>
+            </div>`;
+        }
+
+        function renderRoutineDetail() {
+            const routine = routineData.find(r => r.id === state.activeRoutine);
+            if (!routine) return '';
+
+            const exercisesHtml = routine.exercises.map((ex, index) => {
+                const machine = equipmentData[ex.categoryId]?.machines.find(m => m.id === ex.machineId);
+                if (!machine) return '';
+                return `
+                <div class="flex gap-4 relative z-10 group">
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white border-2 border-blue-200 text-blue-600 font-bold flex items-center justify-center shrink-0 shadow-sm text-sm z-10">
+                            ${index + 1}
+                        </div>
+                    </div>
+                    <button onclick="window.goToDetail('${machine.id}', true)" class="flex-1 bg-white border border-gray-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition-all active:scale-[0.98] mb-2">
+                        <div class="flex justify-between items-start mb-1">
+                            <h4 class="font-bold text-gray-800 text-base">${machine.name}</h4>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-3">${machine.target}</p>
+                        <div class="bg-gray-50 rounded p-2 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-gray-700">권장 세트</span>
+                            <span class="text-xs font-bold text-blue-600">${ex.sets}</span>
+                        </div>
+                    </button>
+                </div>`;
+            }).join('');
+
+            return `
+            <div class="bg-white min-h-full pb-10 fade-in">
+                <div class="bg-blue-600 p-6 text-white">
+                    <div class="flex gap-2 mb-3">
+                        <span class="bg-white/20 text-white text-[10px] px-2 py-1 rounded font-bold">${routine.level}</span>
+                        <span class="bg-white/20 text-white text-[10px] px-2 py-1 rounded font-bold">${routine.time}</span>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2">${routine.title}</h2>
+                    <p class="text-blue-100 text-sm leading-relaxed">${routine.description}</p>
+                </div>
+                <div class="p-5">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">운동 순서</h3>
+                    <div class="space-y-4 relative">
+                        <div class="absolute top-8 bottom-8 left-[23px] w-0.5 bg-blue-100"></div>
+                        ${exercisesHtml}
+                    </div>
+                    <button class="w-full mt-8 bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition active:scale-[0.99] shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
+                        <i data-lucide="play-circle" class="w-5 h-5 text-white"></i> 루틴 시작하기
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function renderNav() {
+            const isHome = state.view === 'home' || state.view === 'category';
+            const isRoutine = state.view === 'routine' || state.view === 'routineDetail';
+
+            return `
+            <nav class="absolute bottom-0 w-full bg-white border-t border-gray-200 flex justify-around py-3 px-2 z-10 pb-6 shrink-0 rounded-t-xl shadow-[0_-4px_10px_rgba(0,0,0,0.03)]">
+                <button onclick="window.goHome()" class="flex flex-col items-center gap-1 ${isHome ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'}">
+                    <i data-lucide="home"></i>
+                    <span class="text-[10px] font-medium">홈</span>
+                </button>
+                <button onclick="window.goToRoutine()" class="flex flex-col items-center gap-1 ${isRoutine ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'}">
+                    <i data-lucide="list-checks"></i>
+                    <span class="text-[10px] font-medium">내 루틴</span>
+                </button>
+                <button class="flex flex-col items-center gap-1 text-gray-400 hover:text-gray-600">
+                    <i data-lucide="user"></i>
+                    <span class="text-[10px] font-medium">마이페이지</span>
+                </button>
+            </nav>`;
+        }
+
+        // ==========================================
+        // 5. 메인 앱 렌더러
+        // ==========================================
+        function renderApp() {
+            const app = document.getElementById('app');
+            
+            let mainContent = '';
+            if (state.view === 'home') mainContent = renderHome();
+            else if (state.view === 'category') mainContent = renderCategory();
+            else if (state.view === 'detail') mainContent = renderDetail();
+            else if (state.view === 'routine') mainContent = renderRoutine();
+            else if (state.view === 'routineDetail') mainContent = renderRoutineDetail();
+
+            app.innerHTML = `
+                ${renderHeader()}
+                <main class="flex-1 overflow-y-auto pb-20 bg-white sm:bg-gray-50">
+                    <div class="h-full bg-white">
+                        ${mainContent}
+                    </div>
+                </main>
+                ${renderNav()}
+            `;
+
+            // HTML이 화면에 그려진 후 Lucide 아이콘을 스캔하여 SVG로 변환
+            lucide.createIcons();
+        }
+
+        // 초기 앱 실행
+        renderApp();
+
+    </script>
+</body>
+</html>
